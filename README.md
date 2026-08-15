@@ -1,23 +1,22 @@
-# HHJ Web-BLE GPS Injector - Offline Clone
+# HHJ GPS Injector
 
-- Original page: `https://hhj.ieb.app`
-- Clone date: 2026-08-15
+通过浏览器蓝牙连接 HHJ 或 KKlbs 设备，并发送单个坐标或按轨迹持续发送位置数据。
 
-## Contents
+## 使用方法
 
-This is a static, self-contained clone of the source page. It can be opened directly through `index.html`; no build step or web server is required. The original inline styles and application logic have been extracted into `css/styles.css` and `js/app.js`.
+1. 使用支持 Web Bluetooth 的浏览器打开页面，并开启蓝牙。
+2. 点击“连接”，在系统设备选择器中选择 HHJ 或 KKlbs 设备。
+3. 在地图上点击目标位置，或直接输入纬度和经度。
+4. 点击“注入一次”发送当前位置；需要连续发送时使用“持续发送”。
+5. 需要模拟移动时切换到“添加航点”，依次在地图上添加两个或更多点，再点击“播放轨迹”。
 
-All runtime page dependencies are local:
+## 说明
 
-- Leaflet 1.9.4 is stored in `css/leaflet.css` and `js/leaflet.js`.
-- Leaflet marker and control images are in `images/`.
-- The map uses OpenStreetMap's online tile service and retains its required on-map attribution.
-- The Cloudflare analytics beacon was removed.
+- 页面支持中文、English 和日本语。
+- 地图使用 OpenStreetMap 在线瓦片服务，需要网络连接。
+- 地址搜索在当前版本中不可用，请直接输入坐标或在地图上选择位置。
+- Web Bluetooth 的可用性取决于浏览器、系统和蓝牙设备。
 
-## Offline behavior
+## 本地运行
 
-The page's original address search depended on an external API. To keep this clone free of search-service hotlinks, address search shows an offline message and coordinates can be entered directly. The OpenStreetMap map tile service remains online by request. Coordinate entry, map clicks, track controls, language selection, and Web Bluetooth device interaction remain in the local application.
-
-## Attribution
-
-The bundled map tiles are derived from OpenStreetMap data and retain the on-map attribution. Leaflet is distributed under the BSD 2-Clause license.
+直接打开 `index.html` 即可。在线版本由 GitHub Pages 提供。
