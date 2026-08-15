@@ -1,0 +1,117 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>HHJ Web-BLE GPS Injector</title>
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/styles.css">
+
+</head>
+<body>
+<div id="app">
+  <div id="side">
+    <div class="hd">
+      <div class="brand">
+        <span class="logo"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg></span>
+        <h1>HHJ GPS Injector</h1>
+      </div>
+      <div class="lang" id="langSel">
+        <button data-l="en" title="English">EN</button>
+        <button data-l="zh" title="中文">中</button>
+        <button data-l="ja" title="日本語">日</button>
+      </div>
+    </div>
+    <p class="sub" data-i18n="subtitle">Search or click the map to place a point, then inject it — once or as a moving track — to an HHJ or KKlbs gadget over Web Bluetooth.</p>
+    <button id="btnManual" class="wide"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg><span data-i18n="manualBtn">Manual</span></button>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg><span data-i18n="device">Device</span></h2>
+      <div class="row">
+        <button id="btnConnect" class="primary grow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg><span data-i18n="connect">Connect</span></button>
+        <button id="btnDisconnect" data-i18n="disconnect" disabled>Disconnect</button>
+      </div>
+      <label class="opt"><span class="t"><span data-i18n="showAll">Filter to known gadgets</span><small data-i18n="showAllSub">Show only HHJ / KKlbs by name (off is most compatible)</small></span><input type="checkbox" class="sw" id="chkAll"></label>
+      <div class="stat">
+        <span class="k" data-i18n="link">Link</span><span><span id="stLink" class="pill off" data-k="st_disconnected">disconnected</span></span>
+        <span class="k" data-i18n="auth">Auth</span><span><span id="stAuth" class="pill off">—</span></span>
+        <span class="k" data-i18n="deviceLbl">Device</span><span class="v" id="stName">—</span>
+      </div>
+      <div class="hint" data-i18n-html="browserHint">Needs <b>Chrome</b> or <b>Edge</b>. Serve over <b>https://</b> or open as a local <b>file://</b>.</div>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg><span data-i18n="injPoint">Injection point</span></h2>
+      <div class="coords">
+        <div class="coord"><div class="k" data-i18n="latitude">Latitude</div><input class="cv" id="ptLat" type="number" step="any" inputmode="decimal" placeholder="—"></div>
+        <div class="coord"><div class="k" data-i18n="longitude">Longitude</div><input class="cv" id="ptLon" type="number" step="any" inputmode="decimal" placeholder="—"></div>
+      </div>
+      <label class="fieldlabel" data-i18n="altitude">Altitude</label>
+      <div class="field"><input type="number" id="alt" value="10" step="1"><span class="u" data-i18n="metres">metres</span></div>
+      <div class="row" style="margin-top:13px">
+        <button id="btnInject" class="primary grow" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg><span data-i18n="injectOnce">Inject once</span></button>
+        <button id="btnStream" disabled>Stream</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="5.5" r="2.5"/><path d="M8 18.5h6a4 4 0 0 0 4-4V8"/></svg><span data-i18n="track">Track injection</span></h2>
+      <div class="seg" id="clickMode">
+        <button data-m="point" class="sel" data-i18n="pointMode">Point mode</button>
+        <button data-m="track" data-i18n="addWaypoints">Add waypoints</button>
+      </div>
+      <div class="row" style="margin-top:11px">
+        <div class="field num"><span class="u" data-i18n="speed">Speed</span><input type="number" id="speed" value="12" step="1"><span class="u">m/s</span></div>
+        <div class="field num"><span class="u" data-i18n="every">Every</span><input type="number" id="interval" value="1" step="0.5"><span class="u" data-i18n="sec">s</span></div>
+      </div>
+      <div class="row" style="margin-top:9px">
+        <button id="btnPlay" class="primary grow" disabled><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><polygon points="6 4 20 12 6 20 6 4"/></svg><span data-i18n="playTrack">Play track</span></button>
+        <button id="btnStop" data-i18n="stop" disabled>Stop</button>
+        <button id="btnClear" data-i18n="clear">Clear</button>
+      </div>
+      <label class="opt"><span class="t" data-i18n="loopTrack">Loop track</span><input type="checkbox" class="sw" id="loop"></label>
+      <div class="hint" id="wpInfo">0 waypoints</div>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg><span data-i18n="encoding">Encoding</span></h2>
+      <label class="opt"><span class="t"><span data-i18n="gcjT">China WGS-84 → GCJ-02 shift</span><small data-i18n="gcjS">Offset coordinates inside China</small></span><input type="checkbox" class="sw" id="gcj"></label>
+      <label class="opt"><span class="t"><span data-i18n="cksumT">Append NMEA *checksum</span><small data-i18n="cksumS">Off by default</small></span><input type="checkbox" class="sw" id="cksum"></label>
+      <label class="opt"><span class="t"><span data-i18n="crlfT">CRLF between sentences</span><small data-i18n="crlfS">Off by default</small></span><input type="checkbox" class="sw" id="crlf"></label>
+    </div>
+
+    <div class="card">
+      <h2><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg><span data-i18n="wireLog">Wire log</span></h2>
+      <div id="log"></div>
+      <div class="row" style="margin-top:10px"><button id="btnClearLog" class="grow" data-i18n="clearLog">Clear log</button></div>
+    </div>
+    <p class="foot" data-i18n="footer">Use only with hardware you own and are authorised to test.</p>
+  </div>
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="searchbar">
+      <div class="searchrow">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+        <input id="q" type="text" data-i18n-ph="searchPh" placeholder="Search an address or place…" autocomplete="off" spellcheck="false">
+        <button id="btnGo" class="primary" data-i18n="searchGo">Search</button>
+      </div>
+      <div id="results"></div>
+    </div>
+  </div>
+</div>
+
+<div id="manualModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-modal="true">
+    <header>
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent)"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+      <h3 data-i18n="manualTitle">HHJ — User manual</h3>
+      <button class="close" id="btnManualClose" aria-label="Close">&#10005;</button>
+    </header>
+    <div class="body" id="manualBody"></div>
+  </div>
+</div>
+
+<script src="js/leaflet.js"></script>`n<script src="js/app.js"></script>
+</body>
+</html>
