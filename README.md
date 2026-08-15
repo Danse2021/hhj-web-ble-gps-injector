@@ -17,6 +17,19 @@
 - 地址搜索在当前版本中不可用，请直接输入坐标或在地图上选择位置。
 - Web Bluetooth 的可用性取决于浏览器、系统和蓝牙设备。
 
+## 替换地图服务
+
+当前地图使用 OpenStreetMap。也可以替换为高德或百度地图，但两者都需要申请官方浏览器端 Key：
+
+| 服务 | 所需参数 | 官方脚本地址 |
+| --- | --- | --- |
+| 高德地图 | `key` | `https://webapi.amap.com/maps?v=2.0&key=YOUR_AMAP_KEY` |
+| 百度地图 | `ak` | `https://api.map.baidu.com/api?v=3.0&ak=YOUR_BAIDU_AK` |
+
+申请 Key 时，请将线上站点域名 `danse2021.github.io` 添加到服务商后台的 Referer/域名白名单。高德和百度的地图 API 与当前 Leaflet 图层接口不同，替换时还需要同步调整 `js/app.js` 中的地图初始化、标记和轨迹绘制代码。
+
+不要将仅限私有项目使用的 Key 直接提交到公开仓库；建议在地图服务商后台设置域名白名单，并使用可公开暴露的浏览器端 Key。
+
 ## 本地运行
 
 直接打开 `index.html` 即可。在线版本由 GitHub Pages 提供。
