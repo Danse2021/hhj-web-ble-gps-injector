@@ -26,7 +26,7 @@
 | 高德地图 | `key` | `https://webapi.amap.com/maps?v=2.0&key=YOUR_AMAP_KEY` |
 | 百度地图 | `ak` | `https://api.map.baidu.com/api?v=3.0&ak=YOUR_BAIDU_AK` |
 
-申请 Key 时，请将线上站点域名 `danse2021.github.io` 添加到服务商后台的 Referer/域名白名单。高德和百度的地图 API 与当前 Leaflet 图层接口不同，替换时还需要同步调整 `js/app.js` 中的地图初始化、标记和轨迹绘制代码。
+高德和百度的地图 API 与当前 Leaflet 图层接口不同，替换时还需要同步调整 `js/app.js` 中的地图初始化、标记和轨迹绘制代码。
 
 不要将仅限私有项目使用的 Key 直接提交到公开仓库；建议在地图服务商后台设置域名白名单，并使用可公开暴露的浏览器端 Key。
 
